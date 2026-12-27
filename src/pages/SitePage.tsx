@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { articleDate, listArticles } from '../lib/articles'
+import { SUPPORT_EMAIL } from '../lib/contact'
 import type { Article, ArticleSection } from '../lib/articles'
 import { useRouter } from '../lib/router'
 
@@ -58,31 +59,47 @@ const CONTENT: Record<Slug, Content> = {
     eyebrow: 'Privacy policy',
     title: 'Your data, in plain words.',
     intro:
-      'This page says what Jobora collects, why it collects it, and how you can remove it. Last updated 12 December 2026.',
+      'This page says what Jobora collects, why it collects it, and how you can remove it. Last updated 22 December 2026.',
     points: [
       {
         heading: 'What we collect',
-        text: 'Your name and email address when you create an account. The CV summary you type on your dashboard: target role, years of experience, headline, skills, country, work type and employment type. The messages you send us by email.',
+        text: 'Your name and email address when you create an account. If you sign in with Google or LinkedIn, your name, email address and profile picture from that account. The CV summary you type on your dashboard: target role, years of experience, headline, skills, country, work type and employment type. The messages you send us by email.'
       },
       {
         heading: 'Why we collect it',
-        text: 'The account lets you unlock company details and application links. The CV summary picks the roles and the map filters we show you. Feedback tells us what to fix.',
+        text: 'The account lets you unlock company details and application links. The CV summary picks the roles and the map filters we show you. Your messages tell us what to fix.',
+      },
+      {
+        heading: 'Sign in with Google',
+        text: 'When you choose Continue with Google, Google confirms who you are and sends us your name, email address and profile picture. We use this data only to sign you in and run your account. We do not post for you, read your contacts or messages, or sell or share this data. We use data from Google APIs under the Google API Services User Data Policy, including the Limited Use requirements.',
+      },
+      {
+        heading: 'Sign in with LinkedIn',
+        text: 'When you choose Continue with LinkedIn, LinkedIn confirms who you are and sends us your name, email address and profile picture. We use this data only to sign you in and run your account. We do not post for you, read your connections or messages, or sell or share this data. LinkedIn data is used only for sign-in, in line with the LinkedIn API Terms of Use.',
+      },
+      {
+        heading: 'Sign in with Yahoo',
+        text: 'Yahoo sign-in is not available yet. If we add Continue with Yahoo, Yahoo will send us your name, email address and profile picture. We will use them only to sign you in and run your account. We will not read your Yahoo Mail, contacts or messages, post for you, or sell or share this data.',
       },
       {
         heading: 'Where it is stored',
-        text: 'Accounts, sign-in and your CV summary live in Supabase, our database and sign-in provider. The site is hosted on Cloudflare. Job listings come from Headcount Labs.',
+        text: 'Accounts, sign-in and your CV summary live in Supabase, our database and sign-in provider. Google and LinkedIn confirm your identity when you use their sign-in buttons. The site runs on Cloudflare.'
       },
       {
         heading: 'What stays on your device',
-        text: 'Your browser keeps your sign-in session, a copy of your CV summary, the job you last opened and your light or dark theme. Clear your browser data to remove them.',
+        text: 'Your browser keeps your sign-in session, a copy of your CV summary and the job you last opened. Clear your browser data to remove them.',
       },
       {
         heading: 'What we never do',
         text: 'We do not sell your data. We do not show ads. We do not send your CV summary to employers. You apply to a role yourself, on the employer site.',
       },
       {
-        heading: 'Your choices',
-        text: 'Write to jobora2026@gmail.com to get a copy of your data, to correct it, or to delete your account and its CV summary. We answer within 30 days.',
+        heading: 'Remove access',
+        text: 'You can revoke Jobora\'s access at any time in your provider account: Google Account settings (Security, then Third-party apps and services), or LinkedIn settings (Data privacy, then Permitted services). Remove Jobora from the list. This stops future sign-in with that provider. It does not delete your Jobora account. If we add Yahoo sign-in, you can remove it in Yahoo Account Security, then Third-party connections.',
+      },
+      {
+        heading: 'Delete your data',
+        text: `To get a copy of your data, correct it, or delete your Jobora account and its CV summary, write to ${SUPPORT_EMAIL} from the email address on your account. We delete your account data within 30 days and confirm by email.`,
       },
       {
         heading: 'Age',
@@ -92,7 +109,7 @@ const CONTENT: Record<Slug, Content> = {
         heading: 'Changes',
         text: 'If this policy changes, we update the date at the top of this page. A large change gets a note on the dashboard.',
       },
-      { heading: 'Contact', text: 'Questions about privacy: jobora2026@gmail.com.' },
+      { heading: 'Contact', text: `Questions about privacy: ${SUPPORT_EMAIL}.` },
     ],
   },
   terms: {
@@ -141,7 +158,7 @@ const CONTENT: Record<Slug, Content> = {
         heading: 'Changes to these terms',
         text: 'We may update these terms. The date at the top of this page shows the current version. Continued use means you accept the new version.',
       },
-      { heading: 'Contact', text: 'Questions about these terms: jobora2026@gmail.com.' },
+      { heading: 'Contact', text: `Questions about these terms: ${SUPPORT_EMAIL}.` },
     ],
   },
 }
@@ -181,6 +198,7 @@ export default function SitePage({ slug }: { slug: Slug }) {
   const section: ArticleSection | null = slug === 'pricing' ? null : slug
 
   const [articles, setArticles] = useState<Article[]>([])
+  const [articlesFor, setArticlesFor] = useState<ArticleSection | null>(null)
   const [articlesState, setArticlesState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
 
   useEffect(() => {
@@ -191,6 +209,7 @@ export default function SitePage({ slug }: { slug: Slug }) {
       .then((rows) => {
         if (cancelled) return
         setArticles(rows)
+        setArticlesFor(section)
         setArticlesState('ready')
       })
       .catch((reason: unknown) => {
@@ -229,7 +248,7 @@ export default function SitePage({ slug }: { slug: Slug }) {
           ))}
         </ul>
 
-        {section && articlesState === 'loading' && articles.length === 0 && (
+        {section && (articlesFor !== section || (articlesState === 'loading' && articles.length === 0)) && articlesState !== 'error' && (
           <p className="site-page-note" role="status">
             Loading articles…
           </p>
@@ -239,7 +258,7 @@ export default function SitePage({ slug }: { slug: Slug }) {
           <p className="site-page-note">Could not load the articles now. Reload the page to try again.</p>
         )}
 
-        {section && articles.length > 0 && (
+        {section && articlesFor === section && articlesState === 'ready' && articles.length > 0 && (
           <section className="site-articles" aria-label={`${content.eyebrow} articles`}>
             {articles.map((article) => (
               <article className="site-article" key={article.id}>
@@ -268,7 +287,7 @@ export default function SitePage({ slug }: { slug: Slug }) {
             Terms of service
           </button>
           <span aria-hidden="true">·</span>
-          <a href="mailto:jobora2026@gmail.com">jobora2026@gmail.com</a>
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </footer>
       </div>
     </div>

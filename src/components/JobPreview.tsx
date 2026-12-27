@@ -7,6 +7,7 @@ type Props = {
   /** Company details and the application link need an account. */
   unlocked: boolean
   onRequireAuth: (job: Job) => void
+  onRequireSignIn: (job: Job) => void
 }
 
 function companyColor(name: string): string {
@@ -17,7 +18,7 @@ function companyColor(name: string): string {
   return `hsl(${hue} 32% 26%)`
 }
 
-export default function JobPreview({ job, onClose, unlocked, onRequireAuth }: Props) {
+export default function JobPreview({ job, onClose, unlocked, onRequireAuth, onRequireSignIn }: Props) {
   return (
     <aside className="job-preview" aria-label={`${job.title} at ${job.company}`}>
       <div className="preview-head">
@@ -71,12 +72,16 @@ export default function JobPreview({ job, onClose, unlocked, onRequireAuth }: Pr
       )}
 
       {unlocked ? (
-        <a className="preview-cta" href={job.url} target="_blank" rel="noreferrer">
-          View full job
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M7 17 17 7M9 7h8v8" />
-          </svg>
-        </a>
+        job.url ? (
+          <a className="preview-cta" href={job.url} target="_blank" rel="noreferrer">
+            View full job
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
+        ) : (
+          <p className="preview-note">This listing has no application link yet.</p>
+        )
       ) : (
         <div className="preview-lock">
           <p className="preview-lock-head">
@@ -98,7 +103,7 @@ export default function JobPreview({ job, onClose, unlocked, onRequireAuth }: Pr
           </button>
           <p className="preview-lock-alt">
             Already a member?{' '}
-            <button type="button" className="link-btn" onClick={() => onRequireAuth(job)}>
+            <button type="button" className="link-btn" onClick={() => onRequireSignIn(job)}>
               Sign in to unlock
             </button>
           </p>

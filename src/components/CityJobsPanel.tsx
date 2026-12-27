@@ -122,10 +122,14 @@ export default function CityJobsPanel({ city, jobs, onClose, unlocked, onRequire
 
               {unlocked ? (
                 <div className="city-job-open">
-                  <a className="city-job-apply" href={job.url} target="_blank" rel="noreferrer">
-                    Apply now
-                    <ArrowIcon />
-                  </a>
+                  {job.url ? (
+                    <a className="city-job-apply" href={job.url} target="_blank" rel="noreferrer">
+                      Apply now
+                      <ArrowIcon />
+                    </a>
+                  ) : (
+                    <span className="city-job-email">Application link not published</span>
+                  )}
                   <p className="city-job-email">
                     <span>Contact</span>
                     {job.contactEmail ?? 'Not published'}

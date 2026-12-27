@@ -17,6 +17,7 @@ export default function AdminPage() {
 
   const [section, setSection] = useState<ArticleSection>('blog')
   const [articles, setArticles] = useState<Article[]>([])
+  const [listSection, setListSection] = useState<ArticleSection | null>(null)
   const [listState, setListState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -36,6 +37,7 @@ export default function AdminPage() {
       .then((rows) => {
         if (cancelled) return
         setArticles(rows)
+        setListSection(section)
         setListState('ready')
       })
       .catch((reason: unknown) => {
@@ -95,7 +97,10 @@ export default function AdminPage() {
       return
     }
 
-    setNote({ kind: 'ok', text: editingId ? 'Article updated.' : 'Article published.' })
+    setNote({
+      kind: 'ok',
+      text: editingId ? 'Article updated.' : published ? 'Article published.' : 'Draft saved.',
+    })
     resetForm()
     setReloadKey((key) => key + 1)
   }
@@ -309,7 +314,7 @@ export default function AdminPage() {
             <p className="dash-empty">No articles on this page yet. Write the first one above.</p>
           )}
 
-          {articles.length > 0 && (
+          {listState === 'ready' && listSection === section && articles.length > 0 && (
             <ul className="admin-list">
               {articles.map((article) => (
                 <li key={article.id} className="admin-row">
