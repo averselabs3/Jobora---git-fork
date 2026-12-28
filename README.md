@@ -1,5 +1,55 @@
-# Jobora-
-AI job platform 
+<p align="center"><img src="public/logo.svg" alt="Jobora logo" width="72" height="72"></p>
+
+<h1 align="center">Jobora</h1>
+
+<p align="center">Discover jobs around the world, one place at a time.<br><a href="https://tryjobora.com/">Explore Jobora</a> · <a href="#getting-started">Getting started</a> · <a href="#documentation">Documentation</a></p>
+
+---
+
+Jobora brings job discovery to an interactive map. Explore opportunities by location, search and filter listings, or switch to a list view. Listings without map coordinates remain available in the list.
+
+## At a glance
+
+- **Explore:** browse the map or list and filter by role, location and work type.
+- **Job data:** ingest and maintain listings from Headcount Labs and freehire.
+- **Accounts:** sign in with Supabase Auth.
+- **Built with:** React, TypeScript, Vite, MapLibre, Supabase and Cloudflare Workers.
+
+## Getting started
+
+**Prerequisites:** Node.js 24 and npm. Node 24 is used by the ingestion and local API scripts for native TypeScript and SQLite support.
+
+~~~bash
+git clone https://github.com/averselabs3/Jobora---git-fork.git
+cd Jobora---git-fork
+npm ci
+VITE_JOBORA_API_URL=demo npm run dev
+~~~
+
+Open **http://localhost:3000**. Demo mode uses bundled example data. For the local job database, see [Reading the database](#reading-the-database). Feed ingestion and cloud deployment require additional configuration.
+
+> **Security:** Keep API keys, database credentials and Supabase service-role keys out of the repository and browser. Use environment variables or a secret store.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| src/ | React application, map, pages and client utilities |
+| api/ | Local job-reading API |
+| ingest/ | Job ingestion and synchronization scripts |
+| supabase/ | Database SQL and functions |
+| worker/ | Cloudflare Worker and page rendering |
+| public/ | Static assets |
+
+## Documentation
+
+- [Headcount Labs ingestion](#job-ingestion-headcount-labs)
+- [freehire ingestion](#job-ingestion-freehire)
+- [Accounts and sign-in](#accounts-and-sign-in)
+- [Reading the database](#reading-the-database)
+- [Pages and search indexing](#pages-and-search-indexing)
+
+---
 
 ## Job ingestion (Headcount Labs)
 
